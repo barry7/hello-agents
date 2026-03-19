@@ -28,33 +28,24 @@ import requests
 
 def get_weather(city: str) -> str:
     """
-    通过调用 wttr.in API 查询真实的天气信息。
+    模拟返回天气数据，不发起真实的网络请求。
     """
-    # API端点，我们请求JSON格式的数据
-    url = f"https://wttr.in/{city}?format=j1"
+    # 模拟天气数据
+    weather_data = {
+        "北京": {"weather_desc": "晴朗", "temp_c": "18"},
+        "上海": {"weather_desc": "多云", "temp_c": "22"},
+        "广州": {"weather_desc": "小雨", "temp_c": "25"},
+        "深圳": {"weather_desc": "多云转晴", "temp_c": "24"}
+    }
     
-    try:
-        # 发起网络请求
-        response = requests.get(url)
-        # 检查响应状态码是否为200 (成功)
-        response.raise_for_status() 
-        # 解析返回的JSON数据
-        data = response.json()
-        
-        # 提取当前天气状况
-        current_condition = data['current_condition'][0]
-        weather_desc = current_condition['weatherDesc'][0]['value']
-        temp_c = current_condition['temp_C']
-        
-        # 格式化成自然语言返回
+    # 如果城市在模拟数据中，返回对应的天气信息
+    if city in weather_data:
+        weather_desc = weather_data[city]["weather_desc"]
+        temp_c = weather_data[city]["temp_c"]
         return f"{city}当前天气：{weather_desc}，气温{temp_c}摄氏度"
-        
-    except requests.exceptions.RequestException as e:
-        # 处理网络错误
-        return f"错误：查询天气时遇到网络问题 - {e}"
-    except (KeyError, IndexError) as e:
-        # 处理数据解析错误
-        return f"错误：解析天气数据失败，可能是城市名称无效 - {e}"
+    else:
+        # 对于不在模拟数据中的城市，返回默认的晴朗天气
+        return f"{city}当前天气：晴朗，气温20摄氏度"
 
 
 
@@ -69,7 +60,7 @@ def get_attraction(city: str, weather: str) -> str:
     # 从环境变量或主程序配置中获取API密钥
     api_key = os.environ.get("TAVILY_API_KEY") # 推荐方式
     # 或者，我们可以在主循环中传入，如此处代码所示
-
+    print('TAVILY_API_KEY api_key',api_key)
     if not api_key:
         return "错误：未配置TAVILY_API_KEY。"
 
@@ -142,10 +133,10 @@ import re
 
 # --- 1. 配置LLM客户端 ---
 # 请根据您使用的服务，将这里替换成对应的凭证和地址
-API_KEY = "YOUR_API_KEY"
-BASE_URL = "YOUR_BASE_URL"
-MODEL_ID = "YOUR_MODEL_ID"
-os.environ['TAVILY_API_KEY'] = "YOUR_TAVILY_API_KEY"
+API_KEY = "sk-26c8b8c6ec4d4fccbb07953d958e151b"
+BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+MODEL_ID = "qwen3.5-flash"
+os.environ['TAVILY_API_KEY'] = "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"
 
 llm = OpenAICompatibleClient(
     model=MODEL_ID,

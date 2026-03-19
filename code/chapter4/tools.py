@@ -1,3 +1,5 @@
+import datetime
+
 from dotenv import load_dotenv
 # 加载 .env 文件中的环境变量
 load_dotenv()
@@ -47,6 +49,29 @@ def search(query: str) -> str:
 
     except Exception as e:
         return f"搜索时发生错误: {e}"
+
+
+def get_current_datetime(query: str) -> str:
+    """
+    获取当前日期时间信息的工具。
+    返回格式化的当前日期和时间信息。
+    """
+    print(f"🕐 正在获取当前日期时间信息")
+    try:
+        now = datetime.datetime.now()
+
+        # 返回详细的日期时间信息
+        result = f"当前日期时间信息：\n"
+        result += f"- 标准格式: {now.strftime('%Y-%m-%d %H:%M:%S')}\n"
+        result += f"- 中文格式: {now.strftime('%Y年%m月%d日 %H时%M分%S秒')}\n"
+        result += f"- 星期: {['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'][now.weekday()]}\n"
+        result += f"- 时间戳: {int(now.timestamp())}\n"
+        result += f"- ISO格式: {now.isoformat()}"
+
+        return result
+
+    except Exception as e:
+        return f"获取日期时间时发生错误: {e}"
     
 from typing import Dict, Any
 

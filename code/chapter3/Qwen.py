@@ -1,5 +1,6 @@
 # 增加HF_ENDPOINT，避免Connection aborted. 
 import os
+import datetime
 os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
 
 import torch
@@ -8,8 +9,14 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 # 指定模型ID
 model_id = "Qwen/Qwen1.5-0.5B-Chat"
 
-# 设置设备，优先使用GPU
-device = "cuda" if torch.cuda.is_available() else "cpu"
+# 适配苹果芯片的逻辑
+if torch.backends.mps.is_available():
+    device = "mps"
+elif torch.cuda.is_available():
+    device = "cuda"
+else:
+    device = "cpu"
+print(f"[{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}]")
 print(f"Using device: {device}")
 
 # 加载分词器
@@ -18,6 +25,7 @@ tokenizer = AutoTokenizer.from_pretrained(model_id)
 # 加载模型，并将其移动到指定设备
 model = AutoModelForCausalLM.from_pretrained(model_id).to(device)
 
+print(f"[{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}]")
 print("模型和分词器加载完成！")
 
 # 准备对话输入
@@ -36,7 +44,9 @@ text = tokenizer.apply_chat_template(
 # 编码输入文本
 model_inputs = tokenizer([text], return_tensors="pt").to(device)
 
+print(f"[{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}]")
 print("编码后的输入文本:")
+print(f"[{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}]")
 print(model_inputs)
 
 # 使用模型生成回答
@@ -55,5 +65,7 @@ generated_ids = [
 # 解码生成的 Token ID
 response = tokenizer.batch_decode(generated_ids, skip_special_tokens=True)[0]
 
+print(f"[{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}]")
 print("\n模型的回答:")
+print(f"[{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}]")
 print(response)

@@ -1,6 +1,6 @@
 import re
 from llm_client import HelloAgentsLLM
-from tools import ToolExecutor, search
+from tools import ToolExecutor, search, get_current_datetime
 
 # (此处省略 REACT_PROMPT_TEMPLATE 的定义)
 REACT_PROMPT_TEMPLATE = """
@@ -16,6 +16,7 @@ Action: 你决定采取的行动，必须是以下格式之一：
 - `{{tool_name}}[{{tool_input}}]`：调用一个可用工具。
 - `Finish[最终答案]`：当你认为已经获得最终答案时。
 - 当你收集到足够的信息，能够回答用户的最终问题时，你必须在`Action:`字段后使用 `Finish[最终答案]` 来输出最终答案。
+请注意：当用户的问题涉及"最新"、"最近"等时效性词汇时，建议先使用 get_current_datetime 获取当前日期，再结合日期信息进行搜索。
 
 
 现在，请开始解决以下问题：
@@ -58,7 +59,7 @@ class ReActAgent:
                 return final_answer
             
             tool_name, tool_input = self._parse_action(action)
-            if not tool_name or not tool_input:
+            if not tool_name or tool_input is None:
                 self.history.append("Observation: 无效的Action格式，请检查。"); continue
 
             print(f"🎬 行动: {tool_name}[{tool_input}]")
@@ -94,6 +95,7 @@ if __name__ == '__main__':
     tool_executor = ToolExecutor()
     search_desc = "一个网页搜索引擎。当你需要回答关于时事、事实以及在你的知识库中找不到的信息时，应使用此工具。"
     tool_executor.registerTool("Search", search_desc, search)
+    tool_executor.registerTool("get_current_datetime", "获取当前日期时间信息的工具。当用户询问最新、最近或者需要了解当前时间、日期或时间戳时使用。", get_current_datetime)
     agent = ReActAgent(llm_client=llm, tool_executor=tool_executor)
     question = "华为最新的手机是哪一款？它的主要卖点是什么？"
     agent.run(question)
